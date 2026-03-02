@@ -1,0 +1,21 @@
+{
+  "name": "product-catalog",
+  "version": "1.0.0",
+  "description": "Simple Product Catalog REST API using Express and local JSON file",
+  "main": "server.js",
+  "scripts": {
+    "start": "nodemon server.js"
+  },
+  "keywords": [],
+  "author": "Ekta Patil",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "body-parser": "^2.2.2",
+    "cors": "^2.8.6",
+    "express": "^5.2.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}

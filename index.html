@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Product Catalog</title>
+  <style>
+    body { font-family: Arial; margin: 40px; background: #f4f7f8; }
+    h1 { color: #4a148c; text-align: center; }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; background: white; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+    th, td { border: 1px solid #ddd; padding: 10px; text-align: center; }
+    th { background-color: #6200ea; color: white; }
+    tr:hover { background-color: #f1f1f1; }
+    form { margin-top: 30px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    input { padding: 8px; border-radius: 5px; border: 1px solid #ccc; width: 150px; }
+    button { padding: 8px 15px; border: none; background: #6200ea; color: white; border-radius: 5px; cursor: pointer; }
+    button:hover { background: #3700b3; }
+    .delete-btn { background: #d32f2f; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; }
+    .delete-btn:hover { background: #b71c1c; }
+  </style>
+</head>
+<body>
+  <h1>📦 Product Catalog</h1>
+
+  <table id="productTable">
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Name</th>
+        <th>Category</th>
+        <th>Price (₹)</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <form id="addForm">
+    <input type="text" id="name" placeholder="Product Name" required />
+    <input type="text" id="category" placeholder="Category" required />
+    <input type="number" id="price" placeholder="Price" required />
+    <button type="submit">Add Product</button>
+  </form>
+
+  <script>
+    const API_URL = "http://localhost:5000/api/products";
+
+    async function loadProducts() {
+      const res = await fetch(API_URL);
+      const data = await res.json();
+      const tbody = document.querySelector("#productTable tbody");
+      tbody.innerHTML = "";
+      data.products.forEach(p => {
+        const row = `
+          <tr>
+            <td>${p.id}</td>
+            <td>${p.name}</td>
+            <td>${p.category}</td>
+            <td>${p.price}</td>
+            <td><button class="delete-btn" onclick="deleteProduct(${p.id})">Delete</button></td>
+          </tr>`;
+        tbody.innerHTML += row;
+      });
+    }
+
+    async function deleteProduct(id) {
+      if (!confirm("Are you sure you want to delete this product?")) return;
+      await fetch(`${API_URL}/${id}`, { method: "DELETE" });
+      loadProducts();
+    }
+
+    document.querySelector("#addForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = document.getElementById("name").value;
+      const category = document.getElementById("category").value;
+      const price = document.getElementById("price").value;
+      await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, category, price })
+      });
+      e.target.reset();
+      loadProducts();
+    });
+
+    loadProducts();
+  </script>
+</body>
+</html>
